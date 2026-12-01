@@ -57,5 +57,5 @@ agent_created: true
 - **触发更新的变更**：新增 / 删除 / 重命名组件；props、events、slots 变动；入口或 easycom 规则变化；平台差异随转换器调整。
 - **同步清单**：`references/components-*.md` 四个文件、`references/integration.md`、`references/design-spec.md`，以及 `docs/guide/skills.md` 的目录表；组件总数只在 description 出现一次，增删组件时同步修改。
 - **计数口径**：45 按 `packages/components/src/index.ts` 的导出组件计；`weui-picker-group` 是 Picker 的内部列组件，不单独导出，但产物中可用同名标签。
-- **文档格式契约**（`skill-api-consistency` 测试依赖）：组件章节以二级标题「`<weui-x>` 名称」或 `**weui-x Props**` 开头；Props 用四列表格，首列为 camelCase 名称；事件写成 `Events：` 后接反引号包裹的事件名；插槽写成 `Slots：` 后接插槽名，或使用「槽位 / 用途」两列表格。`extClass`、`wrapperClass`、`zIndex` 已在 SKILL.md 与 `components-feedback.md` 统一声明，不需逐表重复。
+- **文档格式契约**（`skill-api-consistency` 测试依赖）：组件章节以 `## <weui-x>` 标题或 `**weui-x Props**` 子标题开头；Props 用四列表格，首列为 camelCase 名称；事件行以 `**Events**：` 开头、事件名用反引号包裹；插槽行以 `**Slots**：` 开头，或改用「槽位 / 用途」两列表格。`extClass`、`wrapperClass`、`zIndex` 已在 SKILL.md 与 `components-feedback.md` 统一声明，不需逐表重复。
 - **校验命令**：`pnpm --filter weui-uniapp-design test`。其中 `semantic-modifier-usage` 扫描本 Skill 的 modifier 写法，`skill-api-consistency` 校验组件章节覆盖、Props / Events / Slots 与源码接口一致、以及 description 中的组件数量；改产物后再跑 `pnpm build:uni-app && pnpm check:uni-app`。
