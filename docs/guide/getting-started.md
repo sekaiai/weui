@@ -129,7 +129,7 @@ easycom 只保证业务页面使用的顶层组件，不保证组件库复合组
 - `cell-group`：H5 与 uni-app 都是只渲染 `.weui-cells__group` 的纯外壳；列表标题、主体和提示由显式嵌套的 `cells` 提供。
 - `cells`：标题、列表主体和底部提示已整合在单一组件中，使用 `title`、`tips` props 或同名 slots。
 - `form`：表单外壳、标题、描述、双 tips、操作区和附加区使用内联结构；标题和描述通过 `title`、`desc` 属性传入，`text-align` 控制默认标题区域左右对齐，`hd`、`default`、`tips`、`opr`、`tips-b`、`extra` slots 填充自定义区域。
-- `msg`：默认 `weui-icon` 不在 uni-app 产物中内部自动引入，需要图标时通过 `icon` slot 显式传入。
+- `msg`：uni-app 产物不内部引入 `weui-icon`，默认图标改为带 WeUI 图标类名的文本节点渲染，需已引入基础样式；需要自定义图标时通过 `icon` slot 传入。
 - `picker`：Vue 3/H5 与 uni-app 产物均使用 WeUI 官方半屏弹窗结构，内置 `weui-picker-group` 列区域，支持单列、多列、禁用项和触摸滚动；关闭按钮使用 `close-text`（旧版 `cancel-text` 仍兼容）。
 
 内置视觉 modifier 使用可发现的语义属性：Form 中的 Cells 列表写 `<weui-cell-group form><weui-cells>...</weui-cells></weui-cell-group>`，独立复选列表写 `<weui-cells checkbox>`，反色表单组写 `<weui-cell-group form primary>`，消息大图标写 `<weui-icon msg>`。`extClass` 只用于业务自定义 class，不要传入 `weui-*` 内置 class。
