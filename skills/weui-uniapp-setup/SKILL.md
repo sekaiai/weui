@@ -1,72 +1,60 @@
 ---
 name: weui-uniapp-setup
-description: "为在 uni-app 项目（微信小程序 / H5）中集成 weui-uniapp-design 组件库提供完整参考：46 个组件的 Props/Events/Slots/代码示例/平台差异、WeUI 设计规范（色彩、排版、间距、圆角）、easycom 配置。当用户询问 weui-uniapp-design 组件用法、某个组件（如 cell、button、dialog、picker）的 API 细节、WeUI 样式规范，或需要 easycom 集成配置时使用。"
+description: "为在 uni-app（微信小程序 / H5 / App）或 Vue 3 项目中集成 weui-uniapp-design 提供完整参考：45 个导出组件的 Props/Events/Slots/示例/平台差异、WeUI 设计规范（色彩/排版/间距/圆角）、easycom 与入口配置、命令式弹层 API、复合组件结构约束与排错。当用户询问 weui-* 组件用法或某个组件的 API、要搭建 WeUI 风格页面、配置 easycom/样式、排查组件不渲染或弹层/样式失效时使用。"
 agent_created: true
 ---
 
-# weui-uniapp-design uni-app 组件集成
+# weui-uniapp-design 集成与页面搭建
 
-## 用途
+面向组件库使用方的作业手册：先按「硬约束」写代码，再按「参考索引」取细节。
 
-本 Skill 为在 uni-app 项目中使用 `weui-uniapp-design` 组件库提供完整指引：
+## 适用范围
 
-1. **组件使用指南** — 46 个组件的 Props/Events/Slots/示例/平台差异
-2. **WeUI + 微信设计规范** — 色彩体系、排版、间距、圆角、小程序设计规则
-3. **easycom 配置** — 开箱即用的配置片段
+- **适用**：在 uni-app（微信小程序 / uni-app H5 / App）或 Vue 3 项目中使用 `weui-uniapp-design`；搭建 WeUI 风格页面；核对组件 API；配置接入方式；排查渲染与样式问题。
+- **不适用**：修改组件库源码本身。构建脚本、转换器与发布流程以 `packages/components/scripts/` 和仓库测试为准，本 Skill 不覆盖内部实现细节。
 
-## 入口与样式约定
+## 六条硬约束
 
-- **Vue 3 / H5**：从 `weui-uniapp-design` 根入口或 `weui-uniapp-design/vue` 导入时，组件补充样式会由构建产物自动加载；官方基础样式仍需在应用入口引入 `weui/dist/style/weui.css`。
-- **SSR / Node**：服务端需要避免 CSS import 时，使用 `weui-uniapp-design/ssr`。该入口与 Vue 3 根入口导出相同组件和类型，但不加载组件补充 CSS。
-- **uni-app**：组件通过 `weui-uniapp-design/uni-app/*.vue` easycom 子入口加载。组件内的 `<style>` 会随 SFC 由 uni-app 编译，不要在 uni-app 页面中导入 Vue 3 根入口或 `/ssr`。
-- **显式 CSS**：需要控制加载顺序、主题覆盖或 CSP 时，可显式引入 `weui-uniapp-design/index.css`；重复引入不会改变样式内容。
+违反任一条会直接导致页面异常，写代码前先确认。
 
-## 组件局部定制约定
+| 编号 | 约束 |
+| --- | --- |
+| **R1** | uni-app 只通过 easycom 消费 `weui-uniapp-design/uni-app/*.vue`；命令式 API 从 `weui-uniapp-design/uni-app` 导入。不要在 uni-app 页面中导入根入口、`/vue` 或 `/ssr`。 |
+| **R2** | 基础样式二选一：`weui/dist/style/weui.css`，或微信小程序 `useExtendedLib.weui`。两者不要同时引入。uni-app 下组件补充样式随 SFC 自带，无需再引 `index.css`；Vue 3 使用 `/ssr` 入口时才需要显式引入 `index.css`。 |
+| **R3** | 命令式弹层依赖宿主组件：纯 Vue 3 在根组件挂一次 `<weui-overlay-host />`；uni-app 在需要命令式弹层的**页面模板内**挂载。缺少宿主时 `Toast` / `Dialog` / `Picker` 等静默不渲染。 |
+| **R4** | 复合结构按固定层级组合：表单控件区写 `<weui-cell-group form><weui-cells>…</weui-cells></weui-cell-group>`；`weui-checkbox-group` / `weui-radio-group` 自带分组与 Cells，不要再包 CellGroup。 |
+| **R5** | 内置 `weui-*` 视觉修饰用语义 prop 表达（`form` / `checkbox` / `radio` / `after-title` / `access` / `link` / `primary` / `msg`），`ext-class` 只承载业务自定义 class。 |
+| **R6** | `ext-class`、原生 `style`、`aria-*`、`data-*` 绑定到主视觉/交互锚点；`wrapper-class` 只用于有独立包装层的组件：clearable Input、swipe Cell、Actionsheet、Dialog、HalfScreenDialog、Picker、Toast。 |
 
-- 所有组件都有 `ext-class`；它和原生 `class`、`style`、`aria-*`、`data-*` 一起绑定到组件的主定制锚点。回答样式问题时优先给出原生 `style` 的简洁示例。
-- `wrapper-class` 仅存在于有独立结构包装层的组件：clearable Input、swipe Cell、Actionsheet、Dialog、HalfScreenDialog、Picker、Toast。它只用于外层布局；不要把 `style` 或 `ext-class` 误导到遮罩/包装层。
-- 弹层类的主锚点是内容面板，遮罩/宿主层是 `wrapper-class` 的目标；Cell 的主锚点是 `.weui-cell`，Input 的主锚点是原生 input。
-- 内置 `weui-*` modifier 继续通过语义 prop 使用；`ext-class` 和 `wrapper-class` 只承载业务自定义 class。
+## 参考索引
 
-## uni-app 复合组件构建约束
+按任务加载对应文件，不要一次读完全部参考。跨类别页面（如表单页同时用到 Form / Cell / Button）按需组合。
 
-- easycom 只保证业务页面或页面组件使用的顶层 `<weui-*>` 组件，不保证组件库组件内部继续自动解析子组件。
-- `weui-form` 是唯一的表单结构组件，必须在组件内部保留完整的原生表单外壳；业务内容直接通过固定 slots 传入，不依赖额外的 Form 容器组件。
-- Form 只提供 `default`、`title`、`desc`、`tips`、`opr`、`tips-b`、`extra` slots；Form 内部固定生成双 tips、opr、extra 结构，不提供 `control`、`title-content` 或 `footer` slot。
-- `default` 始终渲染到 `.weui-form__control-area`；底部 slot 固定按 `tips → opr → tips-b → extra` 顺序渲染，并由组件内部使用 `v-if` 控制。
-- WeUI 内置 modifier 必须通过语义 props 使用，例如 `weui-cells form`、`weui-cells checkbox`、`weui-cell access`、`weui-cell link`、`weui-cell-group form primary`、`weui-icon msg`；`extClass` 仅用于业务自定义 class，不要传入 `weui-*` 内置 class。
-- `weui-cells` 是完整内容容器，负责标题、主体、提示和 Cells modifier；`weui-cell-group` 只是 `.weui-cells__group` 外壳，保留 `default` slot 以及 `form` / `primary` 分组样式。业务必须显式组合 `<weui-cell-group><weui-cells>...</weui-cells></weui-cell-group>`，H5 与 uni-app 结构一致。
-- Form 的普通 Cells 控件区统一使用 `<weui-cell-group form><weui-cells>...</weui-cells></weui-cell-group>`；`weui-checkbox-group` / `weui-radio-group` 已经自带分组与 Cells 结构，不额外嵌套 CellGroup。
-- `weui-checkbox-group` / `weui-radio-group` 保留原生选中联动职责，但视觉结构统一使用 `title`、`default`、`tips`；底部提示使用 `tips`，不再使用 `footer`。
+| 任务 | 读取 |
+| --- | --- |
+| 首次接入、入口选择、easycom、样式、平台差异、排错 | `references/integration.md` |
+| 基础展示：Button / Badge / Icon / Loading / Progress / Loadmore / Article / Flex / Footer | `references/components-basic.md` |
+| 布局与导航：Cell / CellGroup / Cells / Grid / Panel / MediaBox / Preview / Agree / Navbar / Tabbar / Steps / Msg | `references/components-layout.md` |
+| 表单：Form / Input / Textarea / Select / Checkbox / Radio / Switch / Searchbar / Uploader | `references/components-form.md` |
+| 反馈与弹层：OverlayHost / Dialog / Actionsheet / HalfScreenDialog / Toast / Toptips / Picker / Gallery / Slideview | `references/components-feedback.md` |
+| 配色 / 字号 / 间距 / 圆角 / 主题覆盖 / 组件选型 | `references/design-spec.md` |
+| 新建 uni-app 项目配置 | `assets/template-pages.json`（完整模板）、`assets/easycom-snippet.json`（仅 easycom 段） |
 
-## 组件索引（快速定位）
+## 回答契约
 
-| 分类 | 组件 |
-|------|------|
-| 基础 | Button、Badge、Icon、Loading、Article、Flex / FlexItem、Footer、Progress、Loadmore |
-| 布局容器 | Cell / CellGroup、Cells、Grid / GridItem、Panel、MediaBox、Preview、Agree |
-| 表单输入 | Input、Textarea、Checkbox / CheckboxGroup、Radio / RadioGroup、Searchbar、Uploader、Switch、Select |
-| 表单容器 | Form |
-| 操作反馈 | OverlayHost、Dialog、Actionsheet、HalfScreenDialog、Toast、Toptips、Picker / PickerGroup、Gallery、Slideview |
-| 导航 | Navbar / NavbarItem、Tabbar / TabbarItem、Steps |
-| 展示 | Msg |
+1. **API 用表格**：列为「名称 / 类型 / 默认值 / 说明」；类型写联合字面量，无默认值写 `—`。
+2. **示例可直接复制**：给出完整 `<template>` 片段，属性一律 kebab-case，事件用 `@event`；不要给伪代码。
+3. **标注平台差异**：只在确实存在差异时说明（例如 `openType` 仅小程序、Uploader 在 H5 用原生 file input）；无差异不要加「两端都支持」之类的空话。
+4. **弹层给两种用法**：声明式用 `v-model:visible`（不可写成 `v-model`），命令式用 `Dialog.show()` 等；两者不要在同一处混用。
+5. **样式问题给依据**：引用 WeUI CSS 变量名与具体 px 值，并说明改动会波及哪些组件。
+6. **不编造 API**：参考文件未列出的 prop / slot / event，说明「文档未覆盖」，并指引用户以已安装版本的类型声明核对（`node_modules/weui-uniapp-design/dist/vue3/types/`）。
+7. **本地复制产物的项目**：把 easycom 的 `weui-uniapp-design/uni-app/$1.vue` 换成 `@/components/weui/$1.vue`，并提醒连同产物目录里的 `.ts` 文件一起复制，否则组件内部依赖会解析失败。
 
-## 工作流
+## 维护与更新
 
-根据用户的问题类型，加载对应的参考文件：
-
-| 问题类型 | 加载文件 |
-|----------|---------|
-| 组件 API（Props / Events / Slots / 示例 / 平台差异） | `references/component-guide.md` |
-| 设计规范（色彩 / 字体 / 间距 / 圆角 / 样式自定义） | `references/design-spec.md` |
-| easycom 配置片段 | `assets/template-pages.json` |
-
-## 回答规范
-
-- 查询组件 Props 时，用**表格**列出名称/类型/默认值/说明
-- 给出可直接复制使用的**代码示例**
-- 标注**平台差异**：H5 vs 小程序的特定行为
-- 弹层组件同时说明声明式和命令式两种用法
-- 设计问题回答时引用 WeUI CSS 变量名和具体 px 值
-- 提醒必须挂载 `weui-overlay-host`（弹层依赖）
-- 组件 API 以本指南为准；若与已安装的发布版本不一致，以发布版本为准
+- **事实来源优先级**：组件源码接口（`packages/components/src/**/*.vue`）> `dist/uni-app/*.vue` 产物 > 在线文档 > 本 Skill。发现冲突时以源码为准并回写本 Skill。
+- **基准版本**：`weui-uniapp-design@0.3.10`（见 `packages/components/package.json`）。升级主/次版本后重新核对组件数量与 props。
+- **触发更新的变更**：新增 / 删除 / 重命名组件；props、events、slots 变动；入口或 easycom 规则变化；平台差异随转换器调整。
+- **同步清单**：`references/components-*.md` 四个文件、`references/integration.md`、`references/design-spec.md`，以及 `docs/guide/skills.md` 的目录表；组件总数只在 description 出现一次，增删组件时同步修改。
+- **计数口径**：45 按 `packages/components/src/index.ts` 的导出组件计；`weui-picker-group` 是 Picker 的内部列组件，不单独导出，但产物中可用同名标签。
+- **校验命令**：`pnpm --filter weui-uniapp-design test`（其中 `semantic-modifier-usage` 会扫描本 Skill 的 modifier 写法）；改产物后再跑 `pnpm build:uni-app && pnpm check:uni-app`。

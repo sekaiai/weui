@@ -1,0 +1,8 @@
+{
+  "easycom": {
+    "autoscan": true,
+    "custom": {
+      "^weui-(.*)": "weui-uniapp-design/uni-app/$1.vue"
+    }
+  }
+}
