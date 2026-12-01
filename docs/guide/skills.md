@@ -56,6 +56,7 @@ skills/weui-uniapp-setup/
 ## 维护约定
 
 - **事实来源**：组件源码接口（`packages/components/src/**/*.vue`）优先于产物与文档；发现 Skill 与源码不一致时以源码为准并回写 Skill。
+- **自动校验**：`pnpm --filter weui-uniapp-design test` 中的 `skill-api-consistency` 会比对 Skill 章节与源码的 Props / Events / Slots，并校验 description 里的组件数量；`semantic-modifier-usage` 会扫描 Skill 中的 modifier 写法。修改参考文件时保持既定的表格与 `**Events**` / `**Slots**` 格式。
 - **同步范围**：组件增删或 props/events/slots 变更时，同步更新 `references/components-*.md`、`SKILL.md` 的组件数量、本页说明。
 - **基准版本**：当前对齐 `weui-uniapp-design@0.3.10`。
 

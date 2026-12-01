@@ -141,6 +141,10 @@ Form / Input / Textarea / Select / Checkbox / Radio / Switch / Searchbar / Uploa
 | disabled | `boolean` | `false` | 禁用 |
 | checked | `boolean` | `false` | 独立使用时的选中态（组内由 group 控制） |
 
+**Events**（Checkbox）：`update:checked`、`change`
+
+**Slots**（Checkbox）：`default`
+
 **weui-checkbox-group Props**
 
 | 名称 | 类型 | 默认值 | 说明 |
@@ -152,9 +156,9 @@ Form / Input / Textarea / Select / Checkbox / Radio / Switch / Searchbar / Uploa
 | form | `boolean` | `false` | 表单型分组 |
 | ariaRole | `string` | `—` | 根元素 `aria-role` |
 
-**Events**：Checkbox 为 `update:checked`、`change`；CheckboxGroup 为 `update:modelValue`、`change`
+**Events**（CheckboxGroup）：`update:modelValue`、`change`
 
-**Slots**：Checkbox `default`；CheckboxGroup `title`、`default`、`tips`
+**Slots**（CheckboxGroup）：`title`、`default`、`tips`
 
 ```vue
 <weui-checkbox-group v-model="hobbies" title="兴趣" tips="可多选">
@@ -175,6 +179,10 @@ Form / Input / Textarea / Select / Checkbox / Radio / Switch / Searchbar / Uploa
 | label | `string` | `—` | 显示文字 |
 | disabled | `boolean` | `false` | 禁用 |
 
+**Events**（Radio）：`change`
+
+**Slots**（Radio）：`default`
+
 **weui-radio-group Props**
 
 | 名称 | 类型 | 默认值 | 说明 |
@@ -186,9 +194,9 @@ Form / Input / Textarea / Select / Checkbox / Radio / Switch / Searchbar / Uploa
 | tips | `string` | `—` | 底部提示 |
 | form | `boolean` | `false` | 表单型分组 |
 
-**Events**：Radio 为 `change`；RadioGroup 为 `update:modelValue`、`change`
+**Events**（RadioGroup）：`update:modelValue`、`change`
 
-**Slots**：Radio `default`；RadioGroup `title`、`default`、`tips`
+**Slots**（RadioGroup）：`title`、`default`、`tips`
 
 ```vue
 <weui-radio-group v-model="gender" title="性别">
