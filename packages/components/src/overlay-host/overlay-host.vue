@@ -26,7 +26,8 @@ export default {
 import { defineComponent, h, ref, shallowRef, onMounted, onBeforeUnmount } from 'vue'
 import type { Component, PropType } from 'vue'
 import { overlayManager } from '../utils/overlay'
-import { setOverlayHost } from '../utils/overlay-host-ref'
+import { popOverlayHost, pushOverlayHost } from '../utils/overlay-host-ref'
+import type { OverlayHostHandle } from '../utils/overlay-host-ref'
 
 export interface OverlayItem {
   id: number
@@ -83,13 +84,21 @@ const handleClose = (id: number): void => {
   remove(id)
 }
 
-// 挂载时注册到全局引用，供命令式弹层 API 调用
+// 挂载时压栈注册，供命令式弹层 API 调用。
+// 压栈而非覆盖：navigateTo 打开的新页面与旧页面同时挂载，navigateBack 后
+// 旧页面的宿主自动恢复为当前宿主。
+const self: OverlayHostHandle = { add, remove }
+
 onMounted(() => {
-  setOverlayHost({ add, remove })
+  pushOverlayHost(self)
 })
 
 onBeforeUnmount(() => {
-  setOverlayHost(null)
+  popOverlayHost(self)
+  // 页面带着未关闭的弹层卸载时，宿主的 DOM 一并销毁，但 z-index 仍在全局栈里。
+  // 逐个释放，否则后续弹层的层级会从高位继续累加。
+  for (const item of items.value) overlayManager.remove(item.zIndex)
+  items.value = []
 })
 
 // 暴露 API 给命令式调用方
