@@ -2,9 +2,17 @@
 
 OverlayHost / Dialog / Actionsheet / HalfScreenDialog / Toast / Toptips / Picker / Gallery / Slideview。
 
-所有组件都支持 `ext-class`，并接受原生 `style`、`aria-*`、`data-*`。部分弹层组件另有 `wrapper-class`，只作用于遮罩/包装层，适用范围见下方统一约定。
+所有组件都支持 `ext-class`（业务自定义 class），并接受原生 `style`、`aria-*`、`data-*`；下文表格不逐条列出 `ext-class`。部分弹层组件另有 `wrapper-class`，只作用于遮罩/包装层，适用范围见下方统一约定。
 
-> **前置条件**：命令式调用依赖页面内的 `<weui-overlay-host />`（见 `integration.md` §3.3）。缺少宿主时命令式 API 不会报错，但也不会有任何渲染。
+> **前置条件**：命令式调用依赖页面内的 `<weui-overlay-host />`（见 `integration.md` §3.3）。
+
+缺少宿主时各 API 的行为并不一致，排查时先对照这张表：
+
+| 行为 | API | 表现 |
+| --- | --- | --- |
+| 抛错 | `Dialog.show/alert/confirm`、`HalfScreenDialog.show` | Promise reject，错误信息 `WeuiOverlayHost is not mounted` |
+| 降级为取消 | `Actionsheet.show`、`Picker.show` | resolve 取消结果（`index: -1` / `action: 'cancel'`） |
+| 静默丢弃 | `Toast.*`、`Toptips.*`、`Gallery.show` | 不渲染，`Toast` 的 Promise 立即 resolve |
 
 弹层组件的统一约定：
 

@@ -79,12 +79,17 @@ WeUI 为同名变量提供亮/暗两套值，通过属性或系统偏好切换�
 
 接入方式：
 
-```css
-/* 手动切换：给根节点加属性 */
-body[data-weui-theme='dark'] {
-  /* 已由 weui 提供，无需重复声明 */
-}
+- **跟随系统**：不写任何代码。`weui.css` 已含 `@media (prefers-color-scheme: dark)`，系统切换时变量自动生效。
+- **应用内手动切换**：在根节点写 `data-weui-theme`。属性值只需 `dark` 或 `light`，变量由 WeUI 提供，业务无需重复声明颜色。
+
+```ts
+// 切换暗色：设置属性即可
+document.body.dataset.weuiTheme = 'dark'
+// 恢复跟随系统：移除属性（不要设成 'system'）
+delete document.body.dataset.weuiTheme
 ```
+
+小程序没有 `document`，用 `page` 元素承载同一属性；`page` 上无法直接写属性时，改为在 `page` 选择器内覆盖变量（见 §7.3）。
 
 规则：
 
@@ -189,7 +194,7 @@ WeUI 不使用 700；需要更强层级时用字号或颜色区分。
 
 | 项 | 规则 |
 | --- | --- |
-| 设计稿 | 宽 `750px`（`@2x`），对应 `750rpx`，`1px = 2rpx` |
+| 设计稿 | 宽 `750px`（`@2x`），对应 `750rpx`；`1rpx = 0.5 CSS px`，即 `750px` 设计稿 = `375 CSS px` 视口 |
 | 导航栏 | 标题居中；左侧返回，右侧最多一个操作；不要自定义复杂布局 |
 | TabBar | 2–5 个；图标 `24px` 双态；文字 `10px`；Tab 之间不跨路由栈跳转 |
 | 可点区域 | 不小于 `44px`；Cell 自然满足约 `56px` |

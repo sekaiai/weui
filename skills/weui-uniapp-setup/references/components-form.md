@@ -2,7 +2,9 @@
 
 Form / Input / Textarea / Select / Checkbox / Radio / Switch / Searchbar / Uploader。
 
-所有组件都支持 `ext-class`，并接受原生 `style`、`aria-*`、`data-*`。表单页的整体结构（CellGroup → Cells → Cell）见 `integration.md` §5。
+表单页的整体结构（CellGroup → Cells → Cell）见 `integration.md` §5。
+
+所有组件都支持 `ext-class`（业务自定义 class），并接受原生 `style`、`aria-*`、`data-*`；下文表格不逐条列出 `ext-class`。
 
 ## `<weui-form>` 表单外壳
 
@@ -136,7 +138,7 @@ Form / Input / Textarea / Select / Checkbox / Radio / Switch / Searchbar / Uploa
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| value | `string` | **必填** | 标识值，`change` 事件回传 |
+| value | `string` | 必填 | 标识值，`change` 事件回传 |
 | label | `string` | `''` | 显示文字 |
 | disabled | `boolean` | `false` | 禁用 |
 | checked | `boolean` | `false` | 独立使用时的选中态（组内由 group 控制） |
@@ -175,7 +177,7 @@ Form / Input / Textarea / Select / Checkbox / Radio / Switch / Searchbar / Uploa
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| value | `string` | **必填** | 选项值 |
+| value | `string` | 必填 | 选项值 |
 | label | `string` | `—` | 显示文字 |
 | disabled | `boolean` | `false` | 禁用 |
 

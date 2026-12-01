@@ -2,7 +2,7 @@
 
 Button / Badge / Icon / Loading / Progress / Loadmore / Article / Flex / Footer。
 
-所有组件都支持 `ext-class`（业务自定义 class），并接受原生 `style`、`aria-*`、`data-*`。下文不再逐条列出 `ext-class`。
+所有组件都支持 `ext-class`（业务自定义 class），并接受原生 `style`、`aria-*`、`data-*`；下文表格不逐条列出 `ext-class`。
 
 ## `<weui-button>` 按钮
 
@@ -66,7 +66,7 @@ Button / Badge / Icon / Loading / Progress / Loadmore / Article / Flex / Footer�
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| type | `string` | **必填** | WeUI 内置图标名，如 `success`、`warn`、`info`、`waiting` |
+| type | `string` | 必填 | WeUI 内置图标名，如 `success`、`warn`、`info`、`waiting` |
 | size | `number \| string` | `—` | 尺寸；数字按 px 处理 |
 | color | `string` | `—` | 颜色（CSS 颜色值） |
 | msg | `boolean` | `false` | 消息页大图标样式 |
@@ -106,7 +106,7 @@ Button / Badge / Icon / Loading / Progress / Loadmore / Article / Flex / Footer�
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| percent | `number` | **必填** | 进度百分比，0–100 |
+| percent | `number` | 必填 | 进度百分比，0–100 |
 | showInfo | `boolean` | `true` | 显示右侧百分比文字 |
 | showOperation | `boolean` | `true` | 显示取消按钮 |
 | cancelText | `string` | `'取消'` | 取消按钮的无障碍文字 |

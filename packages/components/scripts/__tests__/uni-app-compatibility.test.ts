@@ -5,6 +5,15 @@ import { transformUniAppSource } from '../uni-app-transform.mjs'
 import { collectUniAppCompatibilityIssues } from '../check-uni-app-compat.mjs'
 import { generateUniAppOutput } from '../copy-uniapp-components.mjs'
 
+// 生成 uni-app 产物是整目录重写，全量并行测试时单次要数秒。
+// 两个用例都需要产物，缓存 Promise 只生成一次，避免重复 I/O 触发超时。
+let uniAppOutput: Promise<void> | null = null
+
+function ensureUniAppOutput(): Promise<void> {
+  uniAppOutput ??= generateUniAppOutput()
+  return uniAppOutput
+}
+
 function findVueFiles(root: string): string[] {
   const files: string[] = []
 
@@ -127,7 +136,7 @@ describe('uni-app compatibility audit', () => {
   })
 
   it('inlines the default Msg icon in generated uni-app output', async () => {
-    await generateUniAppOutput()
+    await ensureUniAppOutput()
 
     const outputPath = join(dirname(sourceRoot()), 'dist/uni-app/msg.vue')
     const generated = readFileSync(outputPath, 'utf-8')
@@ -135,7 +144,7 @@ describe('uni-app compatibility audit', () => {
     expect(generated).toContain("['weui-icon-' + type, 'weui-icon_msg']")
     expect(generated).toContain(':style="iconStyle"')
     expect(generated).not.toMatch(/<weui-icon\b/i)
-  })
+  }, 30_000)
 
   it('does not retain standalone Cells title/tips sources', () => {
     for (const componentName of ['cells-title', 'cells-tips']) {
@@ -158,7 +167,7 @@ describe('uni-app compatibility audit', () => {
     const outputRoot = join(packageRoot, 'dist/uni-app')
 
     // CI 全新 checkout 时 dist 尚未构建，测试自行生成 uni-app 产物后再校验发布契约
-    await generateUniAppOutput()
+    await ensureUniAppOutput()
 
     const tags = new Set<string>()
 
@@ -174,7 +183,7 @@ describe('uni-app compatibility audit', () => {
       .sort()
 
     expect(missing).toEqual([])
-  })
+  }, 30_000)
 
   it('does not retain standalone Form component sources for uni-app generation', () => {
     for (const componentName of ['form-control', 'form-tips', 'form-opr', 'form-extra']) {

@@ -21,7 +21,7 @@ agent_created: true
 | --- | --- |
 | **R1** | uni-app 只通过 easycom 消费 `weui-uniapp-design/uni-app/*.vue`；命令式 API 从 `weui-uniapp-design/uni-app` 导入。不要在 uni-app 页面中导入根入口、`/vue` 或 `/ssr`。 |
 | **R2** | 基础样式二选一：`weui/dist/style/weui.css`，或微信小程序 `useExtendedLib.weui`。两者不要同时引入。uni-app 下组件补充样式随 SFC 自带，无需再引 `index.css`；Vue 3 使用 `/ssr` 入口时才需要显式引入 `index.css`。 |
-| **R3** | 命令式弹层依赖宿主组件：纯 Vue 3 在根组件挂一次 `<weui-overlay-host />`；uni-app 在需要命令式弹层的**页面模板内**挂载。缺少宿主时 `Toast` / `Dialog` / `Picker` 等静默不渲染。 |
+| **R3** | 命令式弹层依赖宿主组件：纯 Vue 3 在根组件挂一次 `<weui-overlay-host />`；uni-app 在需要命令式弹层的**页面模板内**挂载。多页宿主按挂载顺序成栈、栈顶生效，`navigateBack` 后自动回到上一页宿主。缺宿主时行为不一致（Dialog 抛错、Actionsheet/Picker 降级为取消、Toast 静默），见 `components-feedback.md`。 |
 | **R4** | 复合结构按固定层级组合：表单控件区写 `<weui-cell-group form><weui-cells>…</weui-cells></weui-cell-group>`；`weui-checkbox-group` / `weui-radio-group` 自带分组与 Cells，不要再包 CellGroup。 |
 | **R5** | 内置 `weui-*` 视觉修饰用语义 prop 表达（`form` / `checkbox` / `radio` / `after-title` / `access` / `link` / `primary` / `msg`），`ext-class` 只承载业务自定义 class。 |
 | **R6** | `ext-class`、原生 `style`、`aria-*`、`data-*` 绑定到主视觉/交互锚点；`wrapper-class` 只用于有独立包装层的组件：clearable Input、swipe Cell、Actionsheet、Dialog、HalfScreenDialog、Picker、Toast。 |
@@ -36,13 +36,13 @@ agent_created: true
 | 基础展示：Button / Badge / Icon / Loading / Progress / Loadmore / Article / Flex / Footer | `references/components-basic.md` |
 | 布局与导航：Cell / CellGroup / Cells / Grid / Panel / MediaBox / Preview / Agree / Navbar / Tabbar / Steps / Msg | `references/components-layout.md` |
 | 表单：Form / Input / Textarea / Select / Checkbox / Radio / Switch / Searchbar / Uploader | `references/components-form.md` |
-| 反馈与弹层：OverlayHost / Dialog / Actionsheet / HalfScreenDialog / Toast / Toptips / Picker / Gallery / Slideview | `references/components-feedback.md` |
+| 反馈与弹层：OverlayHost / Dialog / Actionsheet / HalfScreenDialog / Toast / Toptips / Picker / Gallery / Slideview；缺宿主时的降级行为 | `references/components-feedback.md` |
 | 配色 / 字号 / 间距 / 圆角 / 主题覆盖 / 组件选型 | `references/design-spec.md` |
-| 新建 uni-app 项目配置 | `assets/template-pages.json`（完整模板）、`assets/easycom-snippet.json`（仅 easycom 段） |
+| 新建 uni-app 项目配置 | `assets/template-pages.json`（`pages.json` 模板，含 easycom 段；最小 easycom 片段见 `references/integration.md` §3.1） |
 
 ## 回答契约
 
-1. **API 用表格**：列为「名称 / 类型 / 默认值 / 说明」；类型写联合字面量，无默认值写 `—`。
+1. **API 用表格**：列为「名称 / 类型 / 默认值 / 说明」；类型写联合字面量，无默认值写 `—`。标「必填」只表示 TypeScript 类型要求，组件运行时并不校验，漏传不会有警告。
 2. **示例可直接复制**：给出完整 `<template>` 片段，属性一律 kebab-case，事件用 `@event`；不要给伪代码。
 3. **标注平台差异**：只在确实存在差异时说明（例如 `openType` 仅小程序、Uploader 在 H5 用原生 file input）；无差异不要加「两端都支持」之类的空话。
 4. **弹层给两种用法**：声明式用 `v-model:visible`（不可写成 `v-model`），命令式用 `Dialog.show()` 等；两者不要在同一处混用。

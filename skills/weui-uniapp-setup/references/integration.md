@@ -9,7 +9,7 @@
 | Node.js | 18+ | 构建与产物解析 |
 | Vue | 3.4+ | `peerDependencies` |
 | uni-app | Vue 3 编译器版本 | 不支持 Vue 2 版 uni-app |
-| Sass | 需自行安装 | 组件 SFC 使用 `<style lang="scss">`，缺失会编译失败 |
+| Sass | 用到部分组件时需要 | `button`、`cell`、`checkbox`、`form`、`gallery`、`half-screen-dialog`、`input`、`media-box`、`searchbar`、`slideview`、`uploader` 这 11 个组件用 `<style lang="scss">`，缺 `sass` 会编译失败；只用其余组件不受影响 |
 | weui | 随依赖自动安装 | `weui` 为基础样式包，不要手动锁旧版本 |
 
 ```bash
@@ -94,7 +94,13 @@ pnpm add weui-uniapp-design
 </template>
 ```
 
-同一页面只需一个宿主；多个页面各自挂载互不影响。
+同一页面只需一个宿主。多个页面各自挂载时，宿主按挂载顺序形成栈，**当前栈顶生效**：
+
+- `navigateTo` 打开新页面 → 新页面宿主入栈并接管命令式弹层；
+- `navigateBack` 返回 → 新页面宿主出栈，上一页宿主自动恢复；
+- 卸载非栈顶宿主（如关闭更早的页面）不影响当前宿主。
+
+因此「每页都挂」是安全写法，返回上一页后 `Toast` / `Dialog` 仍能正常渲染。
 
 ### 3.4 导入命令式 API
 
@@ -108,7 +114,7 @@ import { Dialog, Picker, Toast, Toptips, Actionsheet, HalfScreenDialog, Gallery 
 | --- | --- |
 | 基础类（`.weui-*`） | 由 `weui.css` 或小程序扩展库提供，业务只引一次 |
 | 组件补充样式 | 已内联在 SFC `<style>` 中，随 easycom 编译；不要额外引 `index.css` |
-| 主题色 | 覆盖 WeUI CSS 变量，见 `design-spec.md` §6 |
+| 主题色 | 覆盖 WeUI CSS 变量，见 `design-spec.md` §7.3 |
 | 单组件微调 | `ext-class` + 业务 class，或原生 `style` |
 | 全局覆盖 | 允许在应用级样式表中覆盖 `.weui-*`，但需评估所有使用该类的组件 |
 
@@ -139,18 +145,10 @@ easycom 只解析业务页面里出现的顶层 `weui-*` 标签。组件库内�
 
 ### 5.2 Form 的槽位边界
 
-`weui-form` 的槽位是固定集合，写错会被静默丢弃：
+`weui-form` 的槽位是固定集合（完整列表见 `components-form.md`），写错会被静默丢弃。两条容易踩的规则：
 
-| 槽位 | 渲染位置 |
-| --- | --- |
-| `hd` | 标题区之前 |
-| `default` | `.weui-form__control-area`（唯一的控件区入口） |
-| `tips` | 底部第一个提示区 |
-| `opr` | 操作区（主按钮） |
-| `tips-b` | 操作区之后的提示区 |
-| `extra` | 底部附加区 |
-
-底部四区固定按 `tips → opr → tips-b → extra` 顺序渲染，由组件内部 `v-if` 控制；没有 `title`、`desc`、`footer`、`control` 槽位。标题与描述用 props。
+- 标题与描述是 `title` / `desc` **props**，不是 slot；没有 `title`、`desc`、`footer`、`control` 槽位。
+- 底部四区固定按 `tips → opr → tips-b → extra` 顺序渲染，由组件内部 `v-if` 控制，未提供时自动省略。
 
 ```vue
 <weui-form title="表单标题" desc="表单描述">
@@ -213,7 +211,7 @@ easycom 只解析业务页面里出现的顶层 `weui-*` 标签。组件库内�
 | --- | --- | --- |
 | 页面原样显示 `<weui-button>` 标签 | easycom 未命中：`pages.json` 未配置、规则被覆盖、组件名拼错 | 核对 `custom` 规则与标签名，重启 dev server |
 | 组件有结构但没有 WeUI 样式 | 基础样式未引入，或 `weui.css` 与扩展库重复引入 | 只保留一种引入方式 |
-| 命令式 `Toast` / `Dialog` 无反应 | 当前页面没有 `<weui-overlay-host />` | 在页面模板内挂载宿主 |
+| 命令式 `Toast` / `Dialog` 无反应或报错 | 当前页面没有 `<weui-overlay-host />` | 在页面模板内挂载宿主；不同 API 的缺宿主行为见 `components-feedback.md` |
 | 弹层出现两份、事件重复触发 | 页面同时 import 了 Vue 3 根入口 | 改为 `/uni-app` 入口 + easycom |
 | `Toast.loading` 一直不消失 | `loading` 默认 `duration = 0`（不自动关闭） | 显式传 `duration` 或调用 `Toast.hide()` |
 | 弹层 `v-model` 不生效 | 弹层用的是 `visible` 字段 | 写 `v-model:visible` |
