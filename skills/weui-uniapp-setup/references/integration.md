@@ -1,7 +1,5 @@
 # 接入、入口与平台差异
 
-本文件解决「怎么装、从哪引、为什么这样写、出错怎么查」。组件逐个的 API 见 `components-*.md`。
-
 ## 1. 环境要求
 
 | 项 | 要求 | 说明 |
@@ -18,8 +16,6 @@ pnpm add weui-uniapp-design
 
 ## 2. 入口矩阵
 
-组件库对外暴露多个子路径，用途不同，不要混用。
-
 | 入口 | 产物形态 | 适用场景 | 是否自带补充样式 |
 | --- | --- | --- | --- |
 | `weui-uniapp-design` | 预打包 ESM | 纯 Vue 3 项目（Vite / Nuxt / SPA / VitePress） | 是（静态 CSS import） |
@@ -30,11 +26,7 @@ pnpm add weui-uniapp-design
 | `weui-uniapp-design/uni-app/*.vue` | 扁平 SFC | uni-app easycom 规则 | 是（SFC 内 `<style>`） |
 | `weui-uniapp-design/dist/uni-app/*` | 原始产物路径 | 兼容旧配置或需要拷贝产物的场景 | 是 |
 
-选择规则：
-
-- uni-app 页面 **只** 使用 `/uni-app/*.vue` 与 `/uni-app`，不要 import 根入口或 `/ssr`（会引入 Vue 3 预打包产物，与 easycom 组件产生两份运行时）。
-- 纯 Vue 3 项目用根入口；Node / SSR 环境用 `/ssr`。
-- 把产物复制到本地项目时，easycom 指向 `@/components/weui/$1.vue`，并复制整个产物目录（含 `.ts` 依赖文件）。
+uni-app 页面只用 `/uni-app/*.vue` 与 `/uni-app`；import 根入口会引入第二份 Vue 运行时。纯 Vue 3 用根入口，Node / SSR 用 `/ssr`。
 
 ## 3. uni-app 接入三步
 
@@ -51,7 +43,7 @@ pnpm add weui-uniapp-design
 }
 ```
 
-`autoscan` 保持开启，便于项目自身组件仍被扫描。规则只需一条，标签名即 `weui-<文件名>`。
+`autoscan` 保持开启以便扫描项目自身组件；标签名即 `weui-<文件名>`。
 
 ### 3.2 引入基础样式（`App.vue`）
 
@@ -73,7 +65,7 @@ pnpm add weui-uniapp-design
 
 ### 3.3 挂载弹层宿主
 
-命令式弹层通过宿主组件渲染。**宿主是页面级的**：uni-app 的 `App.vue` 不承担页面布局，只在 `App.vue` 挂载无法覆盖页面栈。
+宿主是**页面级**的：uni-app 的 `App.vue` 没有模板，挂在那里覆盖不到页面栈。
 
 ```vue
 <!-- 需要命令式弹层的页面模板内 -->
@@ -94,13 +86,7 @@ pnpm add weui-uniapp-design
 </template>
 ```
 
-同一页面只需一个宿主。多个页面各自挂载时，宿主按挂载顺序形成栈，**当前栈顶生效**：
-
-- `navigateTo` 打开新页面 → 新页面宿主入栈并接管命令式弹层；
-- `navigateBack` 返回 → 新页面宿主出栈，上一页宿主自动恢复；
-- 卸载非栈顶宿主（如关闭更早的页面）不影响当前宿主。
-
-因此「每页都挂」是安全写法，返回上一页后 `Toast` / `Dialog` 仍能正常渲染。
+多页各自挂载时宿主按挂载顺序成栈，栈顶生效：`navigateTo` 入栈接管，`navigateBack` 出栈后上一页自动恢复。所以「每页都挂」是安全写法。
 
 ### 3.4 导入命令式 API
 
@@ -110,28 +96,17 @@ import { Dialog, Picker, Toast, Toptips, Actionsheet, HalfScreenDialog, Gallery 
 
 ## 4. 样式自定义
 
-组件库不自带设计规范：颜色、字号、间距、圆角全部来自 `weui.css` 的 `--weui-*` 变量，规范以 WeUI 官方为准。本节只说明**怎么改组件样式**。
+组件库不自带设计规范，颜色/字号/间距/圆角都来自 `weui.css` 的 `--weui-*` 变量，以 WeUI 官方为准。
 
-### 4.1 三层入口
-
-| 关注点 | 做法 |
-| --- | --- |
-| 基础类（`.weui-*`） | 由 `weui.css` 或小程序扩展库提供，业务只引一次 |
-| 组件补充样式 | 已内联在 SFC `<style>` 中，随 easycom 编译；不要额外引 `index.css` |
-| 主题色 | 覆盖 `--weui-*` 变量，见 §4.3 |
-| 单组件微调 | `ext-class` + 业务 class，或原生 `style` |
-| 全局覆盖 | 允许在应用级样式表覆盖 `.weui-*`，但需评估所有使用该类的组件 |
-
-不要修改 `node_modules/weui` 或产物目录中的文件：升级或重新构建即丢失。
-
-### 4.2 定制锚点与覆盖原则
+### 4.1 改哪里
 
 | 方式 | 作用位置 | 适用 |
 | --- | --- | --- |
-| `ext-class` | 组件主视觉/交互锚点 | 常规微调 |
+| `ext-class` | 组件主视觉/交互锚点 | 常规微调，推荐 |
 | 原生 `style` | 同上（内联） | 一次性尺寸、间距 |
 | `wrapper-class` | 外层包装/遮罩 | 仅 clearable Input、swipe Cell、Actionsheet、Dialog、HalfScreenDialog、Picker、Toast |
-| 全局 `.weui-*` 覆盖 | 所有同类组件 | 主题级统一调整 |
+| 覆盖 `--weui-*` 变量 | 全局 | 主题级调整，天然支持暗色 |
+| 全局覆盖 `.weui-*` | 所有同类组件 | 谨慎，会影响所有使用该类的组件 |
 
 ```vue
 <weui-button type="primary" ext-class="submit-btn">提交</weui-button>
@@ -139,20 +114,13 @@ import { Dialog, Picker, Toast, Toptips, Actionsheet, HalfScreenDialog, Gallery 
 ```
 
 ```css
-.submit-btn { border-radius: 8px; height: 48px; }
+.submit-btn { height: 100%; }
 .profile-cell { background: var(--weui-BG-2); }
 ```
 
-| 做法 | 建议 | 原因 |
-| --- | --- | --- |
-| `ext-class` 追加业务 class | 推荐 | 不依赖内部结构 |
-| 覆盖 `--weui-*` 变量 | 推荐（主题级） | 影响面可控、天然支持暗色 |
-| 全局覆盖 `.weui-*` | 谨慎 | 影响所有使用该类的组件 |
-| 修改 `node_modules/weui` / 产物目录 | 禁止 | 升级或重新构建即丢失 |
-| `!important` | 仅覆盖第三方时 | 破坏层叠关系 |
-| `:deep()` 深层选择器 | 谨慎 | 依赖内部 DOM，升级易碎 |
+不要修改 `node_modules/weui` 或产物目录（升级/重建即丢失）；`!important` 只在覆盖第三方样式时用；`:deep()` 依赖内部 DOM，升级易碎。
 
-### 4.3 主题变量覆盖
+### 4.2 主题变量覆盖
 
 ```css
 /* 纯 Vue 3 / H5 */
@@ -166,19 +134,11 @@ page {
 }
 ```
 
-改动品牌色后回归：按钮、开关、TabBar 激活态、选中态、链接文字。
-
 ## 5. 复合组件结构
 
-### 5.1 为什么必须显式嵌套
+### 5.1 层级
 
-easycom 只解析业务页面里出现的顶层 `weui-*` 标签。组件库内部使用显式 import，**业务侧仍需按组件职责组合**：
-
-- `weui-cell-group`：只渲染 `.weui-cells__group` 外壳，负责 `form` / `primary` 分组样式，不接受 `title`、`footer`、`radio`、`checkbox`。
-- `weui-cells`：完整内容容器，负责标题（`title`）、提示（`tips`）、主体（`default`）与 `form` / `radio` / `checkbox` / `after-title` 修饰。
-- `weui-form`：表单页外壳，标题与描述来自 `title` / `desc` **props**，不是 slot。
-
-正确层级：
+`weui-cell-group` 只是外壳，标题/提示/主体都在 `weui-cells` 上；`weui-form` 的标题描述是 props。
 
 ```vue
 <weui-cell-group form>
@@ -191,16 +151,11 @@ easycom 只解析业务页面里出现的顶层 `weui-*` 标签。组件库内�
 
 不要写 `<weui-cell-group>` 直接包 `<weui-cell>`：外壳缺少 `.weui-cells` 主体，圆角、分隔线和内边距都会错位。
 
-### 5.2 Form 的槽位边界
+### 5.2 Form 槽位
 
-`weui-form` 的槽位是固定集合（完整列表见 `components-form.md`），写错会被静默丢弃。两条容易踩的规则：
+槽位固定为 `hd` / `default` / `tips` / `opr` / `tips-b` / `extra`，写错会被静默丢弃；底部四区固定按 `tips → opr → tips-b → extra` 渲染。没有 `title`、`desc`、`footer`、`control` 槽位。详见 `components-form.md`。
 
-- 标题与描述是 `title` / `desc` **props**，不是 slot；没有 `title`、`desc`、`footer`、`control` 槽位。
-- 底部四区固定按 `tips → opr → tips-b → extra` 顺序渲染，由组件内部 `v-if` 控制，未提供时自动省略。
-
-完整示例见 `components-form.md` 的 `<weui-form>` 一节。
-
-### 5.3 复选与单选
+### 5.3 复选 / 单选
 
 `weui-checkbox-group` / `weui-radio-group` 自带标题、Cells 主体和底部提示（`tips`，不再使用 `footer`），**不要**再套 `weui-cell-group`。
 
@@ -238,10 +193,7 @@ easycom 只解析业务页面里出现的顶层 `weui-*` 标签。组件库内�
 ## 8. 验证方式
 
 ```bash
-# uni-app 产物兼容性（标签转换、嵌套组件、WXSS 选择器）
-pnpm --filter weui-uniapp-design check:uni-app
-
-# 示例工程联调
-pnpm dev:example:mp
-pnpm dev:example:h5
+pnpm --filter weui-uniapp-design check:uni-app   # 产物兼容性
+pnpm dev:example:mp                              # 小程序联调
+pnpm dev:example:h5                              # H5 联调
 ```

@@ -6,8 +6,6 @@ Cell / CellGroup / Cells / Grid / Panel / MediaBox / Preview / Agree / Navbar / 
 
 ## `<weui-cell>` 单元格
 
-列表行的基本单元：标题、描述、右侧值、箭头、开关、选择器、左滑删除。
-
 **Props**
 
 | 名称 | 类型 | 默认值 | 说明 |
@@ -50,7 +48,6 @@ Cell / CellGroup / Cells / Grid / Panel / MediaBox / Preview / Agree / Navbar / 
 
 **Slots**：`icon`、`label`、`title`、`subtitle`、`default`、`footer`
 
-**示例**
 
 ```vue
 <weui-cell title="设置" access />
@@ -65,7 +62,7 @@ Cell / CellGroup / Cells / Grid / Panel / MediaBox / Preview / Agree / Navbar / 
 
 ## `<weui-cell-group>` 单元格组
 
-纯分组外壳，只渲染 `.weui-cells__group` 并施加分组样式，不承担标题、提示与列表主体。
+纯分组外壳，不承担标题、提示与列表主体。
 
 **Props**
 
@@ -90,7 +87,7 @@ Cell / CellGroup / Cells / Grid / Panel / MediaBox / Preview / Agree / Navbar / 
 
 ## `<weui-cells>` 列表容器
 
-负责列表标题、主体与底部提示，并把修饰类统一收敛到语义 prop。
+列表容器，负责标题、提示与主体。
 
 **Props**
 
@@ -135,11 +132,7 @@ Cell / CellGroup / Cells / Grid / Panel / MediaBox / Preview / Agree / Navbar / 
 </weui-grid>
 ```
 
-**平台差异**：小程序自动 `uni.navigateTo`；H5 端组件只 emit `navigate`，需自行处理跳转。
-
 ## `<weui-panel>` 面板
-
-图文列表分组容器。
 
 **Props**
 
@@ -181,8 +174,6 @@ Cell / CellGroup / Cells / Grid / Panel / MediaBox / Preview / Agree / Navbar / 
 ```
 
 ## `<weui-preview>` 信息预览
-
-键值对信息页，常用于订单、审批详情。
 
 **Props**
 
@@ -301,8 +292,6 @@ Cell / CellGroup / Cells / Grid / Panel / MediaBox / Preview / Agree / Navbar / 
 
 ## `<weui-msg>` 结果页
 
-成功、失败、无内容等整页状态。
-
 **Props**
 
 | 名称 | 类型 | 默认值 | 说明 |
@@ -328,4 +317,4 @@ Cell / CellGroup / Cells / Grid / Panel / MediaBox / Preview / Agree / Navbar / 
 />
 ```
 
-**平台差异**：H5 端图标由 `weui-icon` 组件渲染；小程序端改为带图标 class 的文本节点，依赖 WeUI 基础样式已引入。需要完全自定义图标时用 `icon` slot。
+**平台差异**：小程序端图标为 class 文本节点，需已引入基础样式；自定义图标用 `icon` slot。

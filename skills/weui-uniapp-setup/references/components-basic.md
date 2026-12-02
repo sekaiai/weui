@@ -4,8 +4,6 @@ Button / Badge / Icon / Loading / Progress / Loadmore / Article / Flex / Footer�
 
 ## `<weui-button>` 按钮
 
-主操作、次要操作与行内小按钮。整页主按钮用 `display="block"`。
-
 **Props**
 
 | 名称 | 类型 | 默认值 | 说明 |
@@ -26,7 +24,6 @@ Button / Badge / Icon / Loading / Progress / Loadmore / Article / Flex / Footer�
 
 **Slots**：`default`（按钮文字）、`icon`（`cell` 模式图标区）
 
-**示例**
 
 ```vue
 <weui-button type="primary" display="block">提交</weui-button>
@@ -39,8 +36,6 @@ Button / Badge / Icon / Loading / Progress / Loadmore / Article / Flex / Footer�
 
 ## `<weui-badge>` 徽章
 
-数字角标或红点，通常放在 Cell footer、Tabbar 图标右上角。
-
 **Props**
 
 | 名称 | 类型 | 默认值 | 说明 |
@@ -48,7 +43,6 @@ Button / Badge / Icon / Loading / Progress / Loadmore / Article / Flex / Footer�
 | content | `string` | `''` | 徽章内容；空字符串渲染为红点 |
 | ariaLabel | `string` | `—` | 无障碍标签，建议为纯数字内容补充语义 |
 
-**示例**
 
 ```vue
 <weui-badge content="99+" />
@@ -57,8 +51,6 @@ Button / Badge / Icon / Loading / Progress / Loadmore / Article / Flex / Footer�
 ```
 
 ## `<weui-icon>` 图标
-
-渲染 WeUI 内置图标字体中的图标；也用于消息页大图标（`msg`）。
 
 **Props**
 
@@ -69,7 +61,6 @@ Button / Badge / Icon / Loading / Progress / Loadmore / Article / Flex / Footer�
 | color | `string` | `—` | 颜色（CSS 颜色值） |
 | msg | `boolean` | `false` | 消息页大图标样式 |
 
-**示例**
 
 ```vue
 <weui-icon type="success" size="64" color="#07C160" />
@@ -77,8 +68,6 @@ Button / Badge / Icon / Loading / Progress / Loadmore / Article / Flex / Footer�
 ```
 
 ## `<weui-loading>` 加载中
-
-行内加载指示器，也用于按钮外的局部加载态。
 
 **Props**
 
@@ -91,7 +80,6 @@ Button / Badge / Icon / Loading / Progress / Loadmore / Article / Flex / Footer�
 
 **Slots**：`default`（覆盖 `text`）
 
-**示例**
 
 ```vue
 <weui-loading text="加载中" />
@@ -116,7 +104,6 @@ Button / Badge / Icon / Loading / Progress / Loadmore / Article / Flex / Footer�
 
 **Slots**：`operation`（自定义取消操作）
 
-**示例**
 
 ```vue
 <weui-progress :percent="60" active-color="#07C160" @cancel="abort" />
@@ -124,8 +111,6 @@ Button / Badge / Icon / Loading / Progress / Loadmore / Article / Flex / Footer�
 ```
 
 ## `<weui-loadmore>` 加载更多
-
-列表底部状态：加载中、分割线文案、三点等待。
 
 **Props**
 
@@ -135,7 +120,6 @@ Button / Badge / Icon / Loading / Progress / Loadmore / Article / Flex / Footer�
 | text | `string` | `'正在加载'` | 文案 |
 | showText | `boolean` | `true` | 是否显示文字 |
 
-**示例**
 
 ```vue
 <weui-loadmore />
@@ -144,8 +128,6 @@ Button / Badge / Icon / Loading / Progress / Loadmore / Article / Flex / Footer�
 ```
 
 ## `<weui-article>` 文章
-
-长文本排版容器，内部使用 WeUI 文章样式（标题、段落、列表）。
 
 **Props**：仅 `ext-class`。
 
@@ -189,8 +171,6 @@ Button / Badge / Icon / Loading / Progress / Loadmore / Article / Flex / Footer�
 ```
 
 ## `<weui-footer>` 页脚
-
-版权信息与底部链接。
 
 **Props**
 

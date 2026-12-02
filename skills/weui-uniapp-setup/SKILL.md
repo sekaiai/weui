@@ -1,21 +1,16 @@
 ---
 name: weui-uniapp-setup
-description: "为在 uni-app（微信小程序 / H5 / App）或 Vue 3 项目中集成 weui-uniapp-design 提供完整参考：45 个导出组件的 Props/Events/Slots/示例/平台差异、WeUI 设计规范（色彩/排版/间距/圆角）、easycom 与入口配置、命令式弹层 API、复合组件结构约束与排错。当用户询问 weui-* 组件用法或某个组件的 API、要搭建 WeUI 风格页面、配置 easycom/样式、排查组件不渲染或弹层/样式失效时使用。"
+description: "为在 uni-app（微信小程序 / H5 / App）或 Vue 3 项目中集成 weui-uniapp-design 提供完整参考：45 个导出组件的 Props/Events/Slots/示例/平台差异、easycom 与入口配置、样式自定义、命令式弹层 API、复合组件结构约束与排错。当用户询问 weui-* 组件用法或某个组件的 API、要搭建 WeUI 风格页面、配置 easycom/样式、排查组件不渲染或弹层/样式失效时使用。"
 agent_created: true
 ---
 
 # weui-uniapp-design 集成与页面搭建
 
-面向组件库使用方的作业手册：先按「硬约束」写代码，再按「参考索引」取细节。
-
 ## 适用范围
 
-- **适用**：在 uni-app（微信小程序 / uni-app H5 / App）或 Vue 3 项目中使用 `weui-uniapp-design`；搭建 WeUI 风格页面；核对组件 API；配置接入方式；排查渲染与样式问题。
-- **不适用**：修改组件库源码；提供 WeUI 设计规范或设计稿评审（规范以 WeUI 官方为准，本 Skill 只讲组件怎么用、样式怎么改）。
+只讲 `weui-uniapp-design` 怎么用、样式怎么改。不含组件库源码修改，也不含 WeUI 设计规范或设计稿评审（规范以 WeUI 官方为准）。
 
 ## 六条硬约束
-
-违反任一条会直接导致页面异常，写代码前先确认。
 
 | 编号 | 约束 |
 | --- | --- |
@@ -28,7 +23,7 @@ agent_created: true
 
 ## 参考索引
 
-按任务加载对应文件，不要一次读完全部参考。跨类别页面（如表单页同时用到 Form / Cell / Button）按需组合。
+按任务加载，不要一次读完全部。
 
 | 任务 | 读取 |
 | --- | --- |
@@ -41,12 +36,12 @@ agent_created: true
 
 ## 回答契约
 
-1. **API 用表格**：列为「名称 / 类型 / 默认值 / 说明」；类型写联合字面量，无默认值写 `—`。标「必填」只表示 TypeScript 类型要求，组件运行时并不校验，漏传不会有警告。
-2. **示例可直接复制**：给出完整 `<template>` 片段，属性一律 kebab-case，事件用 `@event`；不要给伪代码。
-3. **标注平台差异**：只在确实存在差异时说明（例如 `openType` 仅小程序、Uploader 在 H5 用原生 file input）；无差异不要加「两端都支持」之类的空话。
+1. **API 用表格**：名称 / 类型 / 默认值 / 说明；无默认值写 `—`。「必填」只表示 TS 类型要求，运行时不校验。
+2. **示例可直接复制**：完整 `<template>` 片段，属性 kebab-case，事件用 `@event`。
+3. **只讲真实差异**：两端行为一致时不要提「两端都支持」这类空话。
 4. **弹层给两种用法**：声明式用 `v-model:visible`（不可写成 `v-model`），命令式用 `Dialog.show()` 等；两者不要在同一处混用。
-5. **样式问题不臆造数值**：组件库不自带设计规范，颜色/字号/间距/圆角以 WeUI 官方为准；只说明改动方式（`ext-class`、变量覆盖）与波及范围，不要凭印象给出具体像素值。
-6. **不编造 API**：参考文件未列出的 prop / slot / event，说明「文档未覆盖」，并指引用户以已安装版本的类型声明核对（`node_modules/weui-uniapp-design/dist/vue3/types/`）。
+5. **样式问题不臆造数值**：只讲改动方式（`ext-class`、变量覆盖）与波及范围，不给具体像素值。
+6. **不编造 API**：参考文件未列出的 prop / slot / event 直接说明「未覆盖」，让用户查 `node_modules/weui-uniapp-design/dist/vue3/types/`。
 7. **本地复制产物**：easycom 换成 `@/components/weui/$1.vue`，并复制整个产物目录（含 `.ts`），否则内部依赖解析失败。
 
 ## 维护与更新

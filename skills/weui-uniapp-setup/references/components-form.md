@@ -6,7 +6,7 @@ Form / Input / Textarea / Select / Checkbox / Radio / Switch / Searchbar / Uploa
 
 ## `<weui-form>` 表单外壳
 
-表单页的唯一定义结构：标题区、控件区、提示区、操作区、附加区都由组件内部固定生成。标题与描述是 **props**，不是 slot。
+表单页外壳，各区域由组件固定生成。标题与描述是 props，不是 slot。
 
 **Props**
 
@@ -30,7 +30,6 @@ Form / Input / Textarea / Select / Checkbox / Radio / Switch / Searchbar / Uploa
 
 底部四区固定按 `tips → opr → tips-b → extra` 顺序渲染，未提供时自动省略。**没有** `title`、`desc`、`footer`、`control` 槽位。
 
-**示例**
 
 ```vue
 <weui-form title="完善资料" desc="以下信息仅用于账号安全">
@@ -70,14 +69,13 @@ Form / Input / Textarea / Select / Checkbox / Radio / Switch / Searchbar / Uploa
 
 **Events**：`update:modelValue`、`input`、`change`、`focus`、`blur`、`confirm`、`clear`、`keyboardheightchange`、`nicknamereview`
 
-**示例**
 
 ```vue
 <weui-input v-model="phone" type="number" placeholder="请输入手机号" clearable />
 <weui-input v-model="password" type="password" placeholder="请输入密码" />
 ```
 
-**平台差异**：`safe-password` / `nickname` 仅微信小程序生效，H5 降级为普通文本输入；`password` 在 H5 映射为原生密码框；`focus` 在 H5 通过组件内 `ref.focus()` 实现。
+**平台差异**：`safe-password` / `nickname` 仅小程序生效；`password` 在 H5 为原生密码框。
 
 ## `<weui-textarea>` 多行输入
 
@@ -103,8 +101,6 @@ Form / Input / Textarea / Select / Checkbox / Radio / Switch / Searchbar / Uploa
 ```
 
 ## `<weui-select>` 下拉选择
-
-原生 `<select>` 的 WeUI 样式封装，选项通过 `default` slot 传入。
 
 **Props**
 
@@ -276,4 +272,4 @@ Form / Input / Textarea / Select / Checkbox / Radio / Switch / Searchbar / Uploa
 />
 ```
 
-**平台差异**：H5 使用 `<input type="file">`；小程序调用 `uni.chooseImage` / `uni.chooseFile`，并支持长按删除。`files` 是受控数据，组件只发事件，不自行上传。
+**平台差异**：H5 用 `input[type=file]`，小程序用 `uni.chooseImage` / `chooseFile`（支持长按删除）。`files` 为受控数据，组件只发事件、不上传。

@@ -2,30 +2,19 @@
 
 OverlayHost / Dialog / Actionsheet / HalfScreenDialog / Toast / Toptips / Picker / Gallery / Slideview。
 
-> **前置条件**：命令式调用依赖页面内的 `<weui-overlay-host />`（见 `integration.md` §3.3）。
+命令式调用依赖页面内的 `<weui-overlay-host />`（见 `integration.md` §3.3）。缺宿主时行为不一致：
 
-缺少宿主时各 API 的行为并不一致，排查时先对照这张表：
+| 行为 | API |
+| --- | --- |
+| 抛错 `WeuiOverlayHost is not mounted` | `Dialog.*`、`HalfScreenDialog.show` |
+| 降级为取消 | `Actionsheet.show`、`Picker.show` |
+| 静默丢弃 | `Toast.*`、`Toptips.*`、`Gallery.show` |
 
-| 行为 | API | 表现 |
-| --- | --- | --- |
-| 抛错 | `Dialog.show/alert/confirm`、`HalfScreenDialog.show` | Promise reject，错误信息 `WeuiOverlayHost is not mounted` |
-| 降级为取消 | `Actionsheet.show`、`Picker.show` | resolve 取消结果（`index: -1` / `action: 'cancel'`） |
-| 静默丢弃 | `Toast.*`、`Toptips.*`、`Gallery.show` | 不渲染，`Toast` 的 Promise 立即 resolve |
-
-弹层组件的统一约定：
-
-- `visible` 是显示字段，声明式写 `v-model:visible`，不要写 `v-model`。
-- 都接受 `zIndex`，由宿主注入，业务通常不传。
-- `wrapper-class` 仅 Actionsheet / Dialog / HalfScreenDialog / Picker / Toast 支持，作用于遮罩/包装层；其余组件只有 `ext-class`。
-
+约定：声明式用 `v-model:visible`（不是 `v-model`）；`zIndex` 由宿主注入，不用传；`wrapper-class` 仅 Actionsheet / Dialog / HalfScreenDialog / Picker / Toast 支持。
 
 ## `<weui-overlay-host>` 弹层宿主
 
-命令式弹层的挂载点，本身不产生可见 UI。
-
-**Props**：仅 `ext-class`。
-
-页面内挂一次即可，放在内容之后：
+**Props**：仅 `ext-class`。页面内挂一次，放在内容之后：
 
 ```vue
 <template>
@@ -111,8 +100,6 @@ const { index } = await Actionsheet.show({
 ```
 
 ## `<weui-half-screen-dialog>` 半屏弹窗
-
-WeUI 官方半屏结构，含头部、描述、内容、提示与按钮区，支持头像/昵称与头部操作。
 
 **Props**
 
@@ -209,7 +196,7 @@ Toast.hide()                       // 立即关闭当前提示
 
 ## `<weui-picker>` / `<weui-picker-group>` 选择器
 
-官方半屏结构：左上关闭按钮、标题/描述区、列选择区、底部确认按钮。不复用 `HalfScreenDialog` 模板。
+官方半屏结构，不复用 `HalfScreenDialog` 模板。
 
 **weui-picker Props**
 
@@ -238,8 +225,6 @@ const result = await Picker.show({
 })
 // result.action 为 'confirm' | 'cancel'；取消时 indexes / values 为空数组
 ```
-
-**平台差异**：两端均为 WeUI 半屏结构；小程序端列项转为原生 `view` 节点，支持单列、多列、禁用项与触摸滚动。
 
 **weui-picker-group Props**
 
@@ -275,7 +260,7 @@ const { close, promise } = Gallery.show({ src: '/static/photo.png', showDelete: 
 const action = await promise   // 'delete' | 'hide'；'delete' 后需手动 close()
 ```
 
-**平台差异**：小程序端调用 `uni.previewImage` 系统预览；H5 端使用组件自定义浮层（背景图 `contain` 定位，避免远程图片未加载时布局塌陷）。
+**平台差异**：小程序用 `uni.previewImage`，H5 用组件浮层。
 
 ## `<weui-slideview>` 滑动操作
 
@@ -301,17 +286,17 @@ const action = await promise   // 'delete' | 'hide'；'delete' 后需手动 clos
 
 ## 命令式 API 速查
 
-| API | 返回 | 典型用途 |
-| --- | --- | --- |
-| `Dialog.show(options)` | `Promise<{ button, index }>` | 自定义按钮弹窗 |
-| `Dialog.alert(options)` | `Promise<void>` | 单按钮提示 |
-| `Dialog.confirm(options)` | `Promise<boolean>` | 二次确认 |
-| `Actionsheet.show(options)` | `Promise<{ item, index }>` | 底部动作菜单 |
-| `HalfScreenDialog.show(options)` | `Promise<{ button, index }>` | 半屏表单/说明 |
-| `Toast.success/loading/warning/text` | `Promise<void>` | 轻提示（自动排队） |
-| `Toast.hide()` | `void` | 关闭当前轻提示 |
-| `Toptips.show/warn/info/success/error` | `void` | 顶部提示 |
-| `Picker.show(options)` | `Promise<{ action, indexes, values }>` | 滚轮选择 |
-| `Gallery.show(options)` | `{ close, promise }` | 图片预览 |
+| API | 返回 |
+| --- | --- |
+| `Dialog.show(options)` | `Promise<{ button, index }>` |
+| `Dialog.alert(options)` | `Promise<void>` |
+| `Dialog.confirm(options)` | `Promise<boolean>` |
+| `Actionsheet.show(options)` | `Promise<{ item, index }>` |
+| `HalfScreenDialog.show(options)` | `Promise<{ button, index }>` |
+| `Toast.success/loading/warning/text` | `Promise<void>`（自动排队） |
+| `Toast.hide()` | `void` |
+| `Toptips.show/warn/info/success/error` | `void` |
+| `Picker.show(options)` | `Promise<{ action, indexes, values }>` |
+| `Gallery.show(options)` | `{ close, promise }` |
 
-所有方法都要求当前页面已挂载宿主；`weui-close` 事件属于宿主内部协议，业务侧不要监听或转发。
+均需当前页面已挂载宿主。
