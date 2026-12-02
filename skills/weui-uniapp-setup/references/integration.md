@@ -120,7 +120,7 @@ import { Dialog, Picker, Toast, Toptips, Actionsheet, HalfScreenDialog, Gallery 
 
 不要修改 `node_modules/weui` 或产物目录中的文件：升级或重新构建即丢失。
 
-## 5. 复合组件结构（唯一权威说明）
+## 5. 复合组件结构
 
 ### 5.1 为什么必须显式嵌套
 
@@ -150,45 +150,11 @@ easycom 只解析业务页面里出现的顶层 `weui-*` 标签。组件库内�
 - 标题与描述是 `title` / `desc` **props**，不是 slot；没有 `title`、`desc`、`footer`、`control` 槽位。
 - 底部四区固定按 `tips → opr → tips-b → extra` 顺序渲染，由组件内部 `v-if` 控制，未提供时自动省略。
 
-```vue
-<weui-form title="表单标题" desc="表单描述">
-  <weui-cell-group form>
-    <weui-cells>
-      <weui-cell label="昵称">
-        <weui-input v-model="nickname" placeholder="请输入昵称" />
-      </weui-cell>
-    </weui-cells>
-  </weui-cell-group>
-  <template #opr>
-    <weui-button type="primary" display="block">提交</weui-button>
-  </template>
-  <template #tips>提交即表示同意服务条款</template>
-</weui-form>
-```
+完整示例见 `components-form.md` 的 `<weui-form>` 一节。
 
 ### 5.3 复选与单选
 
 `weui-checkbox-group` / `weui-radio-group` 自带标题、Cells 主体和底部提示（`tips`，不再使用 `footer`），**不要**再套 `weui-cell-group`。
-
-```vue
-<weui-checkbox-group v-model="selected" title="兴趣">
-  <weui-checkbox value="a" label="选项 A" />
-  <weui-checkbox value="b" label="选项 B" />
-</weui-checkbox-group>
-```
-
-### 5.4 修饰语义化
-
-内置视觉修饰通过 prop 声明，不要用 class 拼接组件库的修饰类名，也不要把 `weui-*` 内置 class 传进 `ext-class`：
-
-```vue
-<weui-cells form>
-<weui-cells checkbox>
-<weui-cell access />
-<weui-cell link="/pages/detail/detail" />
-<weui-cell-group form primary>
-<weui-icon type="success" msg />
-```
 
 ## 6. 平台差异
 

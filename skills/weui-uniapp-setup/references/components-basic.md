@@ -2,8 +2,6 @@
 
 Button / Badge / Icon / Loading / Progress / Loadmore / Article / Flex / Footer。
 
-所有组件都支持 `ext-class`（业务自定义 class），并接受原生 `style`、`aria-*`、`data-*`；下文表格不逐条列出 `ext-class`。
-
 ## `<weui-button>` 按钮
 
 主操作、次要操作与行内小按钮。整页主按钮用 `display="block"`。

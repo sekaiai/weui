@@ -4,8 +4,6 @@ Form / Input / Textarea / Select / Checkbox / Radio / Switch / Searchbar / Uploa
 
 表单页的整体结构（CellGroup → Cells → Cell）见 `integration.md` §5。
 
-所有组件都支持 `ext-class`（业务自定义 class），并接受原生 `style`、`aria-*`、`data-*`；下文表格不逐条列出 `ext-class`。
-
 ## `<weui-form>` 表单外壳
 
 表单页的唯一定义结构：标题区、控件区、提示区、操作区、附加区都由组件内部固定生成。标题与描述是 **props**，不是 slot。

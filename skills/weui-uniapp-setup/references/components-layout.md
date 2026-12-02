@@ -4,8 +4,6 @@ Cell / CellGroup / Cells / Grid / Panel / MediaBox / Preview / Agree / Navbar / 
 
 复合结构的强制层级见 `SKILL.md` R4 与 `integration.md` §5。
 
-所有组件都支持 `ext-class`（业务自定义 class），并接受原生 `style`、`aria-*`、`data-*`；下文表格不逐条列出 `ext-class`。
-
 ## `<weui-cell>` 单元格
 
 列表行的基本单元：标题、描述、右侧值、箭头、开关、选择器、左滑删除。

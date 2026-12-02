@@ -11,7 +11,7 @@ agent_created: true
 ## 适用范围
 
 - **适用**：在 uni-app（微信小程序 / uni-app H5 / App）或 Vue 3 项目中使用 `weui-uniapp-design`；搭建 WeUI 风格页面；核对组件 API；配置接入方式；排查渲染与样式问题。
-- **不适用**：修改组件库源码本身。构建脚本、转换器与发布流程以 `packages/components/scripts/` 和仓库测试为准，本 Skill 不覆盖内部实现细节。
+- **不适用**：修改组件库源码。构建脚本与发布流程以 `packages/components/scripts/` 和仓库测试为准。
 
 ## 六条硬约束
 
@@ -48,14 +48,11 @@ agent_created: true
 4. **弹层给两种用法**：声明式用 `v-model:visible`（不可写成 `v-model`），命令式用 `Dialog.show()` 等；两者不要在同一处混用。
 5. **样式问题给依据**：引用 WeUI CSS 变量名与具体 px 值，并说明改动会波及哪些组件。
 6. **不编造 API**：参考文件未列出的 prop / slot / event，说明「文档未覆盖」，并指引用户以已安装版本的类型声明核对（`node_modules/weui-uniapp-design/dist/vue3/types/`）。
-7. **本地复制产物的项目**：把 easycom 的 `weui-uniapp-design/uni-app/$1.vue` 换成 `@/components/weui/$1.vue`，并提醒连同产物目录里的 `.ts` 文件一起复制，否则组件内部依赖会解析失败。
+7. **本地复制产物**：easycom 换成 `@/components/weui/$1.vue`，并复制整个产物目录（含 `.ts`），否则内部依赖解析失败。
 
 ## 维护与更新
 
-- **事实来源优先级**：组件源码接口（`packages/components/src/**/*.vue`）> `dist/uni-app/*.vue` 产物 > 在线文档 > 本 Skill。发现冲突时以源码为准并回写本 Skill。
-- **基准版本**：`weui-uniapp-design@0.3.10`（见 `packages/components/package.json`）。升级主/次版本后重新核对组件数量与 props。
-- **触发更新的变更**：新增 / 删除 / 重命名组件；props、events、slots 变动；入口或 easycom 规则变化；平台差异随转换器调整。
-- **同步清单**：`references/components-*.md` 四个文件、`references/integration.md`、`references/design-spec.md`，以及 `docs/guide/skills.md` 的目录表；组件总数只在 description 出现一次，增删组件时同步修改。
-- **计数口径**：45 按 `packages/components/src/index.ts` 的导出组件计；`weui-picker-group` 是 Picker 的内部列组件，不单独导出，但产物中可用同名标签。
-- **文档格式契约**（`skill-api-consistency` 测试依赖）：组件章节以 `## <weui-x>` 标题或 `**weui-x Props**` 子标题开头；Props 用四列表格，首列为 camelCase 名称；事件行以 `**Events**：` 开头、事件名用反引号包裹；插槽行以 `**Slots**：` 开头，或改用「槽位 / 用途」两列表格。`extClass`、`wrapperClass`、`zIndex` 已在 SKILL.md 与 `components-feedback.md` 统一声明，不需逐表重复。
-- **校验命令**：`pnpm --filter weui-uniapp-design test`。其中 `semantic-modifier-usage` 扫描本 Skill 的 modifier 写法，`skill-api-consistency` 校验组件章节覆盖、Props / Events / Slots 与源码接口一致、以及 description 中的组件数量；改产物后再跑 `pnpm build:uni-app && pnpm check:uni-app`。
+- **事实来源**：组件源码接口 > `dist/uni-app/*.vue` 产物 > 在线文档 > 本 Skill。冲突时以源码为准并回写。
+- **基准版本**：`weui-uniapp-design@0.3.10`；45 按 `index.ts` 导出计（`weui-picker-group` 为内部列组件，不单独导出）。
+- **文档格式契约**：组件章节以 `## <weui-x>` 或 `**weui-x Props**` 开头；Props 四列表格首列 camelCase；事件 `**Events**：` + 反引号；插槽 `**Slots**：` 或「槽位 / 用途」表格。`extClass`、`wrapperClass`、`zIndex` 统一声明，不逐表重复。
+- **校验**：`pnpm --filter weui-uniapp-design test`。`semantic-modifier-usage` 扫描 modifier 写法，`skill-api-consistency` 校验章节覆盖、Props/Events/Slots 与源码一致、description 组件数，并禁止本 Skill 出现非 WeUI 的尺寸单位。

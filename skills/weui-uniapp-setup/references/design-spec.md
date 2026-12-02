@@ -2,14 +2,7 @@
 
 本文件说明 `weui-uniapp-design` 所用 WeUI 设计体系的取值与用法。数值取自 `weui/dist/style/weui.css` 的 CSS 变量与组件规则，可作为设计稿与代码评审的对照标准。
 
-## 适用范围
-
-| 章节 | 内容 | 是否与组件库相关 |
-| --- | --- | --- |
-| §1–§4、§7 | 色彩、排版、间距、圆角、样式自定义 | 相关，直接对应 `--weui-*` 变量 |
-| §5 | 微信小程序平台规则（设计稿、导航栏、TabBar、可点区域） | 无关，小程序端通用规范 |
-| §6 | 组件选型与页面结构 | 相关，映射到具体组件 |
-| §8 | 评审自检清单 | 通用 |
+§1–§4、§6–§7 与组件库直接相关（对应 `--weui-*` 变量与组件选型）；§5 是微信平台通用规则，与组件库无关，仅小程序端参考；§8 为评审清单。
 
 ---
 
@@ -104,12 +97,7 @@ delete document.body.dataset.weuiTheme
 
 ### 2.1 字体族
 
-```css
-font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-  "Helvetica Neue", Arial, sans-serif;
-```
-
-WeUI 基础样式已设置字体栈，业务不要逐组件覆盖；需要等宽数字时局部加 `font-variant-numeric: tabular-nums`。
+WeUI 基础样式已设置系统字体栈，业务不要逐组件覆盖；需要等宽数字时局部加 `font-variant-numeric: tabular-nums`。
 
 ### 2.2 字号
 
@@ -177,11 +165,11 @@ WeUI 不使用 700；需要更强层级时用字号或颜色区分。
 
 | 圆角 | 来源 | 用途 |
 | --- | --- | --- |
-| `2px` | 进度条 | 细条端点 |
-| `4px` | `.weui-btn_xmini`、输入类 | 小按钮、输入框 |
-| `8px` | `.weui-btn`、`.weui-toast` | 标准按钮、轻提示 |
-| `12px` | `.weui-dialog` | 对话框 |
-| `16px` | `.weui-switch` | 开关、半屏弹窗顶部 |
+| `2px` | `.weui-half-screen-dialog__slide-icon` | 半屏弹窗拖动指示条 |
+| `4px` | `.weui-btn_xmini` | 极小按钮 |
+| `8px` | `.weui-btn`、`.weui-toast`、`.weui-toptips` | 标准按钮、轻提示 |
+| `12px` | `.weui-dialog`、`.weui-half-screen-dialog` 顶部 | 对话框、半屏弹窗 |
+| `16px` | `.weui-switch` | 开关 |
 | `18px` | `.weui-badge` | 胶囊徽标 |
 
 规则：同一屏内圆角不超过 3 种；不要给按钮加 `20px+` 圆角，会脱离 WeUI 的克制风格。
@@ -208,17 +196,16 @@ WeUI 不使用 700；需要更强层级时用字号或颜色区分。
 
 | 场景 | 推荐组合 |
 | --- | --- |
-| 设置 / 个人中心 | `Cells` + `Cell`（`access` / `switch` / `value`） |
-| 登录 / 注册 | `Form` + `CellGroup(form)` + `Cells` + `Cell` + `Input` + `Agree` + `Button` |
-| 信息采集表单 | 同上，多行用 `Textarea`，选项用 `CheckboxGroup` / `RadioGroup`，日期/地区用 `Picker` |
-| 列表页 | `Cells` + `Cell`（含 `MediaBox` 用于图文）；分页用 `Loadmore` |
-| 详情页 | `Preview`（键值信息）+ `Panel`（图文）+ 底部 `Button` |
-| 结果页 | `Msg`（成功 / 失败 / 无权限）+ `Button` |
-| 二次确认 | `Dialog.confirm()`；表单内联提示用 `Toptips` |
-| 轻反馈 | `Toast`（成功 / 加载 / 警告）；页面级错误用 `Toptips` |
+| 设置 / 个人中心 | `Cells` + `Cell` |
+| 登录 / 注册 / 信息采集 | `Form` + `CellGroup(form)` + `Cells` + `Cell` + `Input`，多行 `Textarea`，选项 `CheckboxGroup` / `RadioGroup`，日期地区 `Picker`，协议 `Agree` |
+| 列表页 | `Cells` + `Cell`（图文用 `MediaBox`），分页 `Loadmore` |
+| 详情页 | `Preview` + `Panel` + 底部 `Button` |
+| 结果页 | `Msg` + `Button` |
+| 二次确认 | `Dialog.confirm()` |
+| 轻反馈 | `Toast`；页面级错误 `Toptips` |
 | 底部选择 | `Actionsheet`（文字项）/ `Picker`（滚动列） |
 | 复杂说明 / 分享 | `HalfScreenDialog` |
-| 图片查看 | `Gallery`（多图请配合 `uni.previewImage` 或自行切换 `src`） |
+| 图片查看 | `Gallery` |
 
 选择原则：
 
@@ -288,15 +275,12 @@ page {
 
 ## 八、评审自检清单
 
-设计稿或代码提交前逐条确认：
-
-- [ ] 颜色全部来自 `--weui-*` 变量，没有硬编码中性色。
-- [ ] 一屏只有一个主按钮；危险操作使用 `warn` 且二次确认。
-- [ ] 文字层级清晰：主文 FG-0、说明 FG-1、占位 FG-2。
-- [ ] 间距为 4 的倍数，列表组间距 8，页面留白 ≥ 16。
-- [ ] 圆角只用 4 / 8 / 12 / 16 / 18。
-- [ ] 可点区域 ≥ 44px；列表项用 Cell 而非自绘 div。
+- [ ] 颜色只用 `--weui-*` 变量，无硬编码中性色。
+- [ ] 一屏一个主按钮；危险操作 `warn` + 二次确认。
+- [ ] 间距为 4 的倍数；页面留白 ≥ 16px。
+- [ ] 圆角只用 2 / 4 / 8 / 12 / 16 / 18。
+- [ ] 可点区域 ≥ 44px。
 - [ ] 加载态、空态、错误态齐全。
-- [ ] 弹层有宿主、`v-model:visible` 正确、遮罩可关闭符合预期。
-- [ ] 暗色模式下检查一遍：背景、文字、分割线、遮罩。
+- [ ] 弹层有宿主、`v-model:visible` 正确。
+- [ ] 暗色模式下检查背景、文字、分割线、遮罩。
 - [ ] 小程序真机检查安全区与键盘弹起布局。
