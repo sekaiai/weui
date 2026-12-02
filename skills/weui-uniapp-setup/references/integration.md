@@ -108,17 +108,65 @@ pnpm add weui-uniapp-design
 import { Dialog, Picker, Toast, Toptips, Actionsheet, HalfScreenDialog, Gallery } from 'weui-uniapp-design/uni-app'
 ```
 
-## 4. 样式策略
+## 4. 样式自定义
+
+组件库不自带设计规范：颜色、字号、间距、圆角全部来自 `weui.css` 的 `--weui-*` 变量，规范以 WeUI 官方为准。本节只说明**怎么改组件样式**。
+
+### 4.1 三层入口
 
 | 关注点 | 做法 |
 | --- | --- |
 | 基础类（`.weui-*`） | 由 `weui.css` 或小程序扩展库提供，业务只引一次 |
 | 组件补充样式 | 已内联在 SFC `<style>` 中，随 easycom 编译；不要额外引 `index.css` |
-| 主题色 | 覆盖 WeUI CSS 变量，见 `design-spec.md` §7.3 |
+| 主题色 | 覆盖 `--weui-*` 变量，见 §4.3 |
 | 单组件微调 | `ext-class` + 业务 class，或原生 `style` |
-| 全局覆盖 | 允许在应用级样式表中覆盖 `.weui-*`，但需评估所有使用该类的组件 |
+| 全局覆盖 | 允许在应用级样式表覆盖 `.weui-*`，但需评估所有使用该类的组件 |
 
 不要修改 `node_modules/weui` 或产物目录中的文件：升级或重新构建即丢失。
+
+### 4.2 定制锚点与覆盖原则
+
+| 方式 | 作用位置 | 适用 |
+| --- | --- | --- |
+| `ext-class` | 组件主视觉/交互锚点 | 常规微调 |
+| 原生 `style` | 同上（内联） | 一次性尺寸、间距 |
+| `wrapper-class` | 外层包装/遮罩 | 仅 clearable Input、swipe Cell、Actionsheet、Dialog、HalfScreenDialog、Picker、Toast |
+| 全局 `.weui-*` 覆盖 | 所有同类组件 | 主题级统一调整 |
+
+```vue
+<weui-button type="primary" ext-class="submit-btn">提交</weui-button>
+<weui-cell title="姓名" ext-class="profile-cell" />
+```
+
+```css
+.submit-btn { border-radius: 8px; height: 48px; }
+.profile-cell { background: var(--weui-BG-2); }
+```
+
+| 做法 | 建议 | 原因 |
+| --- | --- | --- |
+| `ext-class` 追加业务 class | 推荐 | 不依赖内部结构 |
+| 覆盖 `--weui-*` 变量 | 推荐（主题级） | 影响面可控、天然支持暗色 |
+| 全局覆盖 `.weui-*` | 谨慎 | 影响所有使用该类的组件 |
+| 修改 `node_modules/weui` / 产物目录 | 禁止 | 升级或重新构建即丢失 |
+| `!important` | 仅覆盖第三方时 | 破坏层叠关系 |
+| `:deep()` 深层选择器 | 谨慎 | 依赖内部 DOM，升级易碎 |
+
+### 4.3 主题变量覆盖
+
+```css
+/* 纯 Vue 3 / H5 */
+:root {
+  --weui-BRAND: #1AAD19;
+}
+
+/* uni-app 小程序：写在应用级样式，作用于 page */
+page {
+  --weui-BRAND: #1AAD19;
+}
+```
+
+改动品牌色后回归：按钮、开关、TabBar 激活态、选中态、链接文字。
 
 ## 5. 复合组件结构
 

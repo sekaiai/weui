@@ -25,7 +25,7 @@
 | 布局、导航与结果页组件 API | `references/components-layout.md` |
 | 表单组件 API | `references/components-form.md` |
 | 反馈与弹层组件 API | `references/components-feedback.md` |
-| 色彩、排版、间距、圆角、组件选型 | `references/design-spec.md` |
+| 样式自定义、主题变量覆盖 | `references/integration.md` §4 |
 | uni-app 项目配置模板 | `assets/template-pages.json` |
 
 `SKILL.md` 还定义了六条硬约束（入口隔离、样式来源、弹层宿主、复合结构、语义化修饰、定制锚点）与回答契约：Props 用表格、示例可直接复制、标注平台差异、弹层同时给出声明式与命令式用法。
@@ -48,8 +48,7 @@ skills/weui-uniapp-setup/
     ├── components-basic.md         # 基础展示组件
     ├── components-layout.md        # 布局、导航、结果页组件
     ├── components-form.md          # 表单组件
-    ├── components-feedback.md      # 反馈与弹层组件
-    └── design-spec.md              # WeUI 设计规范与评审清单
+    └── components-feedback.md      # 反馈与弹层组件
 ```
 
 ## 维护约定

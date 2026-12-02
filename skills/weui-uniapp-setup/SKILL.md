@@ -11,7 +11,7 @@ agent_created: true
 ## 适用范围
 
 - **适用**：在 uni-app（微信小程序 / uni-app H5 / App）或 Vue 3 项目中使用 `weui-uniapp-design`；搭建 WeUI 风格页面；核对组件 API；配置接入方式；排查渲染与样式问题。
-- **不适用**：修改组件库源码。构建脚本与发布流程以 `packages/components/scripts/` 和仓库测试为准。
+- **不适用**：修改组件库源码；提供 WeUI 设计规范或设计稿评审（规范以 WeUI 官方为准，本 Skill 只讲组件怎么用、样式怎么改）。
 
 ## 六条硬约束
 
@@ -32,12 +32,11 @@ agent_created: true
 
 | 任务 | 读取 |
 | --- | --- |
-| 首次接入、入口选择、easycom、样式、平台差异、排错 | `references/integration.md` |
+| 接入方式、入口选择、easycom、样式自定义、平台差异、排错 | `references/integration.md` |
 | 基础展示：Button / Badge / Icon / Loading / Progress / Loadmore / Article / Flex / Footer | `references/components-basic.md` |
 | 布局与导航：Cell / CellGroup / Cells / Grid / Panel / MediaBox / Preview / Agree / Navbar / Tabbar / Steps / Msg | `references/components-layout.md` |
 | 表单：Form / Input / Textarea / Select / Checkbox / Radio / Switch / Searchbar / Uploader | `references/components-form.md` |
 | 反馈与弹层：OverlayHost / Dialog / Actionsheet / HalfScreenDialog / Toast / Toptips / Picker / Gallery / Slideview；缺宿主时的降级行为 | `references/components-feedback.md` |
-| 配色 / 字号 / 间距 / 圆角 / 主题覆盖 / 组件选型 | `references/design-spec.md` |
 | 新建 uni-app 项目配置 | `assets/template-pages.json`（`pages.json` 模板，含 easycom 段；最小 easycom 片段见 `references/integration.md` §3.1） |
 
 ## 回答契约
@@ -46,7 +45,7 @@ agent_created: true
 2. **示例可直接复制**：给出完整 `<template>` 片段，属性一律 kebab-case，事件用 `@event`；不要给伪代码。
 3. **标注平台差异**：只在确实存在差异时说明（例如 `openType` 仅小程序、Uploader 在 H5 用原生 file input）；无差异不要加「两端都支持」之类的空话。
 4. **弹层给两种用法**：声明式用 `v-model:visible`（不可写成 `v-model`），命令式用 `Dialog.show()` 等；两者不要在同一处混用。
-5. **样式问题给依据**：引用 WeUI CSS 变量名与具体 px 值，并说明改动会波及哪些组件。
+5. **样式问题不臆造数值**：组件库不自带设计规范，颜色/字号/间距/圆角以 WeUI 官方为准；只说明改动方式（`ext-class`、变量覆盖）与波及范围，不要凭印象给出具体像素值。
 6. **不编造 API**：参考文件未列出的 prop / slot / event，说明「文档未覆盖」，并指引用户以已安装版本的类型声明核对（`node_modules/weui-uniapp-design/dist/vue3/types/`）。
 7. **本地复制产物**：easycom 换成 `@/components/weui/$1.vue`，并复制整个产物目录（含 `.ts`），否则内部依赖解析失败。
 
