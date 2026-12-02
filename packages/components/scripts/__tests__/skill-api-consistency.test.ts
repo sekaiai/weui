@@ -16,6 +16,15 @@ const referenceFiles = [
   'components-feedback.md',
 ].map((file) => join(skillRoot, 'references', file))
 
+/** Skill 内全部文本文件：用于「不得出现某类表述」的全量扫描。 */
+function collectSkillFiles(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const filePath = join(directory, entry.name)
+    if (entry.isDirectory()) return collectSkillFiles(filePath)
+    return /\.(?:md|json)$/.test(entry.name) ? [filePath] : []
+  })
+}
+
 /** 所有组件共享、在 SKILL.md 中统一声明的 props，不要求逐表列出。 */
 const GLOBAL_PROPS = new Set(['extClass', 'wrapperClass', 'zIndex'])
 /** overlay-host 内部协议事件，不对业务暴露。 */
@@ -203,5 +212,20 @@ describe('weui-uniapp-setup skill 与组件源码的一致性', () => {
 
     expect(Number.isNaN(declaredCount), 'description 中缺少「N 个导出组件」').toBe(false)
     expect(declaredCount).toBe(exportedCount)
+  })
+
+  it('不出现 rpx：WeUI 与 weui.css 全部使用 px', () => {
+    // rpx 是 uni-app 的响应式单位，不属于 WeUI 体系。组件源码、weui.css
+    // 与示例工程都没有 rpx，Skill 里出现会让读者误以为需要按 rpx 标注尺寸。
+    // 注意不能用 \brpx\b：数字与 r 之间没有词边界，`750rpx` 会漏检。
+    const offenders = collectSkillFiles(skillRoot).flatMap((filePath) =>
+      readFileSync(filePath, 'utf8')
+        .split('\n')
+        .map((line, index) => ({ line, number: index + 1 }))
+        .filter(({ line }) => /rpx/i.test(line))
+        .map(({ line, number }) => `${filePath}:${number} ${line.trim()}`),
+    )
+
+    expect(offenders).toEqual([])
   })
 })
